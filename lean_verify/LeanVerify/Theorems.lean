@@ -1,0 +1,7 @@
+import LeanVerify.Refinement
+namespace LeanVerify
+#print axioms uhi_icp_protocol_paused_fail_closed
+#print axioms uhi_icp_protocol_bad_sig_fail_closed
+#print axioms uhi_icp_protocol_replay_rejected
+#print axioms uhi_icp_protocol_exec_preserves_quota
+end LeanVerify
