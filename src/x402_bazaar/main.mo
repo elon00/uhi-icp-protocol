@@ -42,11 +42,11 @@ shared ({ caller = initializer }) actor class X402Bazaar() = this {
   private var admin : Principal = initializer;
   private var treasury_canister : ?Principal = null;
 
-  private let services = Buffer.Buffer<ServiceItem>(50);
-  private let receipts = Buffer.Buffer<PaymentReceipt>(200);
+  private transient let services = Buffer.Buffer<ServiceItem>(50);
+  private transient let receipts = Buffer.Buffer<PaymentReceipt>(200);
 
-  private var total_volume : Nat = 0;
-  private var total_tax_routed : Nat = 0;
+  private transient var total_volume : Nat = 0;
+  private transient var total_tax_routed : Nat = 0;
 
   // Initialize with flagship autonomous AI services
   private func initFlagshipServices() {
