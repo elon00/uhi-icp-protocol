@@ -4,7 +4,7 @@
   "description": "Universal High Income (UHI) Protocol on Internet Computer (ICP) with x402 Bazaar, Conway Automaton, PQC Layer, and Web 4.0 Dashboard",
   "main": "src/frontend/main.js",
   "scripts": {
-    "build": "node --check src/frontend/main.js",
+    "build": "node --check src/frontend/qr.js && node --check src/frontend/conway.js && node --check src/frontend/wallet.js && node --check src/frontend/ai_assistant.js && node --check src/frontend/main.js",
     "test": "python tests/simulate_protocol.py && python tests/simulate_advanced_protocol.py",
     "deploy:local": "bash scripts/deploy_local.sh",
     "deploy:mainnet": "bash scripts/deploy_mainnet.sh"

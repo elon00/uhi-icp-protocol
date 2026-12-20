@@ -67,25 +67,41 @@ document.addEventListener('DOMContentLoaded', () => {
   // Explicitly distinguish illustrative figures from verified on-chain balances.
   ['metric-total-supply','metric-treasury-balance','metric-citizens'].forEach(id => { const el = document.getElementById(id); if (el) el.innerText = 'Not verified'; });
 
-  // Initialize QR Code
+  // Initialize QR Code (safe SVG DOM parsing — avoids innerHTML injection)
   function renderQr(text) {
-    if (window.NativeQrSvg) {
-      qrWrapper.innerHTML = window.NativeQrSvg.createQrSvg(text, 160);
+    if (window.NativeQrSvg && qrWrapper) {
+      const svgMarkup = window.NativeQrSvg.createQrSvg(text, 160);
+      const parsed = new DOMParser().parseFromString(svgMarkup, 'image/svg+xml');
+      const svgEl = parsed.documentElement;
+      if (svgEl && svgEl.nodeName.toLowerCase() === 'svg') {
+        qrWrapper.replaceChildren(document.importNode(svgEl, true));
+      }
     }
   }
   renderQr(qrTargetInput.value);
 
   regenQrBtn.addEventListener('click', () => {
-    const randomSalt = Math.floor(Math.random() * 899999 + 100000);
+    const buf = new Uint32Array(1);
+    window.crypto.getRandomValues(buf);
+    const randomSalt = 100000 + (buf[0] % 900000);
     const updated = `uhi://claim?principal=citizen-${randomSalt}&epoch=1&multiplier=${state.currentMultiplier}`;
     qrTargetInput.value = updated;
     renderQr(updated);
   });
 
   copyQrBtn.addEventListener('click', () => {
-    navigator.clipboard.writeText(qrTargetInput.value);
-    copyQrBtn.innerText = 'Copied!';
-    setTimeout(() => { copyQrBtn.innerText = 'Copy Payload'; }, 1500);
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      copyQrBtn.innerText = 'Copy unavailable';
+      setTimeout(() => { copyQrBtn.innerText = 'Copy Payload'; }, 1500);
+      return;
+    }
+    navigator.clipboard.writeText(qrTargetInput.value).then(() => {
+      copyQrBtn.innerText = 'Copied!';
+      setTimeout(() => { copyQrBtn.innerText = 'Copy Payload'; }, 1500);
+    }).catch(() => {
+      copyQrBtn.innerText = 'Copy failed';
+      setTimeout(() => { copyQrBtn.innerText = 'Copy Payload'; }, 1500);
+    });
   });
 
   // Initialize Conway Engine
@@ -95,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Update UI elements
     elConwayNodes.innerText = `${stats.alive} / 256 Nodes`;
-    elConwayDensity.innerHTML = `Density: ${stats.densityPct}% &bull; Entropy: ${stats.entropy}`;
+    elConwayDensity.textContent = `Density: ${stats.densityPct}% • Entropy: ${stats.entropy}`;
     elGenBadge.innerText = `Gen: ${stats.generation}`;
 
     const boostPct = Math.round((state.currentMultiplier - 1.0) * 100);
@@ -109,7 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('conway-step-btn').addEventListener('click', () => conway.step());
   document.getElementById('conway-toggle-run-btn').addEventListener('click', (e) => {
     const isRunning = conway.toggleRun();
-    e.target.innerHTML = isRunning ? 'Pause &#10074;&#10074;' : 'Auto-Simulate &#9658;';
+    e.target.textContent = isRunning ? 'Pause ❚❚' : 'Auto-Simulate ►';
   });
   document.getElementById('conway-seed-glider-btn').addEventListener('click', () => conway.seedGlider());
   document.getElementById('conway-seed-acorn-btn').addEventListener('click', () => conway.seedAcorn());
@@ -156,32 +172,44 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Render x402 AI Bazaar Services
+  // Render x402 AI Bazaar Services using safe DOM construction (no innerHTML injection)
   function renderServices() {
-    servicesContainer.innerHTML = '';
+    servicesContainer.replaceChildren();
     state.services.forEach(srv => {
       const card = document.createElement('div');
       card.className = 'service-card';
-      card.innerHTML = `
-        <div class="service-meta">
-          <h4>${srv.title}</h4>
-          <p>${srv.desc}</p>
-          <div>
-            <span class="service-cost-tag">${srv.cost} UHI / call</span>
-            <span class="service-cost-tag tax-badge">+${srv.tax} UHI (10% UHI Tax)</span>
-          </div>
-        </div>
-        <button class="glow-button invoke-service-btn" data-id="${srv.id}">
-          ⚡ Execute Call
-        </button>
-      `;
-      servicesContainer.appendChild(card);
-    });
 
-    document.querySelectorAll('.invoke-service-btn').forEach(btn => {
+      const meta = document.createElement('div');
+      meta.className = 'service-meta';
+
+      const heading = document.createElement('h4');
+      heading.textContent = srv.title;
+
+      const desc = document.createElement('p');
+      desc.textContent = srv.desc;
+
+      const tags = document.createElement('div');
+      const costTag = document.createElement('span');
+      costTag.className = 'service-cost-tag';
+      costTag.textContent = `${srv.cost} UHI / call`;
+
+      const taxTag = document.createElement('span');
+      taxTag.className = 'service-cost-tag tax-badge';
+      taxTag.textContent = `+${srv.tax} UHI (10% UHI Tax)`;
+
+      tags.append(costTag, taxTag);
+      meta.append(heading, desc, tags);
+
+      const btn = document.createElement('button');
+      btn.className = 'glow-button invoke-service-btn';
+      btn.setAttribute('data-id', String(srv.id));
+      btn.textContent = 'Execute Call';
       btn.addEventListener('click', () => {
         alert('Service settlement is unavailable: no verified on-chain ledger payment adapter is connected.');
       });
+
+      card.append(meta, btn);
+      servicesContainer.appendChild(card);
     });
   }
   renderServices();
