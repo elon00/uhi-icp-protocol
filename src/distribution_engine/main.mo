@@ -7,7 +7,7 @@ import Buffer "mo:base/Buffer";
 import HashMap "mo:base/HashMap";
 import Option "mo:base/Option";
 
-shared ({ caller = initializer }) actor class DistributionEngine() = this {
+shared ({ caller = initializer }) persistent actor class DistributionEngine() = this {
 
   public type ClaimRecord = {
     citizen : Principal;

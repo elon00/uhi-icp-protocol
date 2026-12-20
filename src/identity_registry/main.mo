@@ -6,7 +6,7 @@ import Time "mo:base/Time";
 import Text "mo:base/Text";
 import Option "mo:base/Option";
 
-shared ({ caller = initializer }) actor class IdentityRegistry() = this {
+shared ({ caller = initializer }) persistent actor class IdentityRegistry() = this {
 
   public type VerificationTier = {
     #Unverified;

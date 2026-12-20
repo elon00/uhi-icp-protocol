@@ -3,7 +3,7 @@ import Array "mo:base/Array";
 import Bool "mo:base/Bool";
 import Text "mo:base/Text";
 
-shared actor class ConwayEngine() = this {
+shared persistent actor class ConwayEngine() = this {
 
   public type GridStats = {
     generation : Nat;

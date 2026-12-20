@@ -9,7 +9,7 @@ import Blob "mo:base/Blob";
 import Text "mo:base/Text";
 import Option "mo:base/Option";
 
-shared ({ caller = initializer }) actor class UhiToken() = this {
+shared ({ caller = initializer }) persistent actor class UhiToken() = this {
 
   public type Subaccount = Blob;
 

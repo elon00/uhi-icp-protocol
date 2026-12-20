@@ -6,7 +6,7 @@ R = Path(__file__).resolve().parents[1]
 class SafetyRegression(unittest.TestCase):
     def test_unfunded_treasury_has_no_fake_reserve(self):
         s=(R/"src/treasury/main.mo").read_text()
-        self.assertIn("private var current_balance : Nat = 0;",s)
+        self.assertRegex(s, r"private (?:transient )?var current_balance : Nat = 0;")
         self.assertIn("no verified ICRC ledger transfer proof",s)
         self.assertIn("no ICRC ledger disbursement",s)
     def test_unpaid_bazaar_disallowed(self):

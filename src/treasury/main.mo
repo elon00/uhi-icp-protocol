@@ -7,7 +7,7 @@ import Buffer "mo:base/Buffer";
 import Iter "mo:base/Iter";
 import Option "mo:base/Option";
 
-shared ({ caller = initializer }) actor class Treasury() = this {
+shared ({ caller = initializer }) persistent actor class Treasury() = this {
 
   public type DepositRecord = {
     sender : Principal;
