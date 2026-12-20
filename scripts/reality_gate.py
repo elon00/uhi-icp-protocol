@@ -13,7 +13,7 @@ def check(condition, message):
 cfg = json.loads((root / "dfx.json").read_text())
 check(len(cfg.get("canisters", {})) == 8, "Eight declared canisters")
 pqc = (root / "src/pqc_layer/main.mo").read_text()
-check("simulation" not in pqc.lower() and "pubLen >= minPub" not in pqc and "PQC_LATTICE_" not in pqc, "Real in-canister post-quantum verification, not length checks or simulated commitments")
+check("simulation" not in pqc.lower() and "pubLen >= minPub" not in pqc and "PQC_LATTICE_" not in pqc and "DISABLED:" not in pqc, "Real in-canister post-quantum verification, not length checks, disabled stubs, or simulated commitments")
 bazaar = (root / "src/x402_bazaar/main.mo").read_text()
 check("icrc2_transfer_from" in bazaar or "icrc1_transfer" in bazaar, "x402 settlement performs real ledger transfers")
 frontend = (root / "src/frontend/main.js").read_text()

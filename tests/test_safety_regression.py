@@ -29,4 +29,11 @@ class SafetyRegression(unittest.TestCase):
         s=(R/"src/frontend/wallet.js").read_text()
         self.assertIn("no synthetic principals permitted",s)
         self.assertNotIn("Fallback simulation for dev/sandbox",s)
+    def test_pqc_layer_fails_closed(self):
+        s=(R/"src/pqc_layer/main.mo").read_text()
+        self.assertIn("is_valid = false;",s)
+        self.assertIn("DISABLED:",s)
+        self.assertNotIn("pubLen >= minPub",s)
+        self.assertNotIn("PQC_LATTICE_",s)
+        self.assertNotIn("_VERIFIED_FIPS204",s)
 if __name__ == "__main__": unittest.main()
