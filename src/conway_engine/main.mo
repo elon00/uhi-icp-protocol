@@ -1,4 +1,5 @@
 import Nat "mo:base/Nat";
+import Int "mo:base/Int";
 import Array "mo:base/Array";
 import Bool "mo:base/Bool";
 import Text "mo:base/Text";
