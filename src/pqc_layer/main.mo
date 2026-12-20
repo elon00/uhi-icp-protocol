@@ -3,7 +3,7 @@ import Nat64 "mo:base/Nat64";
 import Text "mo:base/Text";
 import Time "mo:base/Time";
 
-shared actor class PqcLayer() = this {
+shared persistent actor class PqcLayer() = this {
 
   public type PqcAlgorithm = {
     #MlKem768; // NIST FIPS 203

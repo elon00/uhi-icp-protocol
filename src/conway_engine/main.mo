@@ -1,9 +1,10 @@
 import Nat "mo:base/Nat";
+import Int "mo:base/Int";
 import Array "mo:base/Array";
 import Bool "mo:base/Bool";
 import Text "mo:base/Text";
 
-shared actor class ConwayEngine() = this {
+shared persistent actor class ConwayEngine() = this {
 
   public type GridStats = {
     generation : Nat;
@@ -14,12 +15,12 @@ shared actor class ConwayEngine() = this {
     entropy_score : Nat;
   };
 
-  private let WIDTH : Nat = 16;
-  private let HEIGHT : Nat = 16;
-  private let TOTAL_CELLS : Nat = 256;
+  private transient let WIDTH : Nat = 16;
+  private transient let HEIGHT : Nat = 16;
+  private transient let TOTAL_CELLS : Nat = 256;
 
-  private var generation_count : Nat = 0;
-  private var grid : [var Bool] = Array.init<Bool>(256, false);
+  private transient var generation_count : Nat = 0;
+  private transient var grid : [var Bool] = Array.init<Bool>(256, false);
 
   // Initialize with Gosper Glider / Beacon hybrid for active autonomic dynamics
   private func initializeGrid() {

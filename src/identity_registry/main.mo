@@ -6,7 +6,7 @@ import Time "mo:base/Time";
 import Text "mo:base/Text";
 import Option "mo:base/Option";
 
-shared ({ caller = initializer }) actor class IdentityRegistry() = this {
+shared ({ caller = initializer }) persistent actor class IdentityRegistry() = this {
 
   public type VerificationTier = {
     #Unverified;
@@ -30,13 +30,13 @@ shared ({ caller = initializer }) actor class IdentityRegistry() = this {
     autonomous_agents : Nat;
   };
 
-  private var admin : Principal = initializer;
-  private var distribution_engine : ?Principal = null;
+  private transient var admin : Principal = initializer;
+  private transient var distribution_engine : ?Principal = null;
 
-  private let citizens = HashMap.HashMap<Principal, CitizenProfile>(1000, Principal.equal, Principal.hash);
-  private var total_citizens_count : Nat = 0;
-  private var active_humans_count : Nat = 0;
-  private var autonomous_agents_count : Nat = 0;
+  private transient let citizens = HashMap.HashMap<Principal, CitizenProfile>(1000, Principal.equal, Principal.hash);
+  private transient var total_citizens_count : Nat = 0;
+  private transient var active_humans_count : Nat = 0;
+  private transient var autonomous_agents_count : Nat = 0;
 
   public shared ({ caller }) func set_distribution_engine(engine : Principal) : async { #Ok : Bool; #Err : Text } {
     if (caller != admin) {
@@ -47,7 +47,7 @@ shared ({ caller = initializer }) actor class IdentityRegistry() = this {
   };
 
   public shared ({ caller }) func register_citizen(pqc_pubkey_hash : Text) : async { #Ok : CitizenProfile; #Err : Text } {
-    if (citizens.containsKey(caller)) {
+    if (Option.isSome(citizens.get(caller))) {
       return #Err("Principal is already registered in UHI Identity Registry");
     };
 

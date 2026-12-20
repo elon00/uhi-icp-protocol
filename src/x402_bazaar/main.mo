@@ -7,7 +7,7 @@ import Buffer "mo:base/Buffer";
 import Iter "mo:base/Iter";
 import Option "mo:base/Option";
 
-shared ({ caller = initializer }) actor class X402Bazaar() = this {
+shared ({ caller = initializer }) persistent actor class X402Bazaar() = this {
 
   public type ServiceItem = {
     id : Nat;
