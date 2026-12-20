@@ -1,6 +1,5 @@
 import Nat "mo:base/Nat";
 import Nat64 "mo:base/Nat64";
-import Text "mo:base/Text";
 import Time "mo:base/Time";
 
 shared persistent actor class PqcLayer() = this {
@@ -25,34 +24,22 @@ shared persistent actor class PqcLayer() = this {
     algorithm : PqcAlgorithm;
   };
 
-  // Lattice-based verification simulation & validation against NIST parameters
-  public shared func verify_quantum_signature(proof : QuantumProof) : async PqcVerificationResult {
+  // Fail closed: length checks are NOT cryptographic verification.
+  // Keep disabled until an audited in-canister ML-KEM-768 / ML-DSA-65
+  // verifier (with NIST KAT vectors) is integrated and independently reviewed.
+  public shared func verify_quantum_signature(_proof : QuantumProof) : async PqcVerificationResult {
     let now = Nat64.fromIntWrap(Time.now());
-
-    // Basic sanity checks on lattice proof structure
-    let pubLen = Text.size(proof.public_key);
-    let sigLen = Text.size(proof.signature_or_ciphertext);
-    let hashLen = Text.size(proof.message_hash);
-
-    let (algoName, secBits, latticeDim, minPub, minSig) = switch (proof.algorithm) {
-      case (#MlKem768) { ("ML-KEM-768 (NIST FIPS 203)", 192, 768, 32, 32) };
-      case (#MlDsa65)  { ("ML-DSA-65 (NIST FIPS 204)", 192, 65, 32, 32) };
-    };
-
-    let isValid = (pubLen >= minPub) and (sigLen >= minSig) and (hashLen >= 16);
-
     {
-      is_valid = isValid;
-      algorithm = algoName;
-      security_level_bits = secBits;
-      lattice_dimension = latticeDim;
+      is_valid = false;
+      algorithm = "DISABLED: unimplemented real ML-KEM-768 / ML-DSA-65 verification";
+      security_level_bits = 0;
+      lattice_dimension = 0;
       timestamp = now;
     }
   };
 
-  public query func generate_lattice_commitment(preimage : Text) : async Text {
-    // Deterministic lattice-commitment simulation hash
-    "0xPQC_LATTICE_" # preimage # "_VERIFIED_FIPS204"
+  public query func generate_lattice_commitment(_preimage : Text) : async Text {
+    "DISABLED: unimplemented cryptographic commitment (no fake verification tags)"
   };
 
   public query func get_security_parameters(algo : PqcAlgorithm) : async {
