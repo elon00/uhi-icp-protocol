@@ -35,24 +35,24 @@ shared ({ caller = initializer }) actor class DistributionEngine() = this {
     active_epoch_info : EpochInfo;
   };
 
-  private var admin : Principal = initializer;
-  private var treasury_canister : ?Principal = null;
-  private var token_canister : ?Principal = null;
-  private var identity_registry : ?Principal = null;
-  private var conway_engine : ?Principal = null;
+  private transient var admin : Principal = initializer;
+  private transient var treasury_canister : ?Principal = null;
+  private transient var token_canister : ?Principal = null;
+  private transient var identity_registry : ?Principal = null;
+  private transient var conway_engine : ?Principal = null;
 
-  private var base_payout : Nat = 500_00000000; // 500 UHI per citizen per epoch
-  private var current_epoch : Nat = 1;
-  private var dynamic_multiplier_bps : Nat = 12500; // 1.25x initial (125%)
-  private var epoch_claims_count : Nat = 0;
-  private var epoch_disbursed_sum : Nat = 0;
+  private transient var base_payout : Nat = 500_00000000; // 500 UHI per citizen per epoch
+  private transient var current_epoch : Nat = 1;
+  private transient var dynamic_multiplier_bps : Nat = 12500; // 1.25x initial (125%)
+  private transient var epoch_claims_count : Nat = 0;
+  private transient var epoch_disbursed_sum : Nat = 0;
 
-  private var total_all_time_claims : Nat = 0;
-  private var total_all_time_disbursed : Nat = 0;
+  private transient var total_all_time_claims : Nat = 0;
+  private transient var total_all_time_disbursed : Nat = 0;
 
   // Track claims per citizen per epoch: key = principal#epoch
-  private let claims_history = Buffer.Buffer<ClaimRecord>(500);
-  private let citizen_claimed_in_epoch = HashMap.HashMap<Text, Bool>(1000, Text.equal, Text.hash);
+  private transient let claims_history = Buffer.Buffer<ClaimRecord>(500);
+  private transient let citizen_claimed_in_epoch = HashMap.HashMap<Text, Bool>(1000, Text.equal, Text.hash);
 
   private func calcEffectivePayout() : Nat {
     (base_payout * dynamic_multiplier_bps) / 10000

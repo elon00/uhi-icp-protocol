@@ -56,18 +56,18 @@ shared ({ caller = initializer }) actor class UhiToken() = this {
   };
 
   // State variables
-  private var token_name : Text = "Universal High Income";
-  private var token_symbol : Text = "UHI";
-  private var token_decimals : Nat8 = 8;
-  private var default_fee : Nat = 10_000; // 0.0001 UHI
-  private var total_supply : Nat = 1_000_000_000_00000000; // Initial supply
-  private var total_minted_productivity : Nat = 0;
-  private var total_burned_deflationary : Nat = 0;
-  private var admin : Principal = initializer;
-  private var authorized_minters : HashMap.HashMap<Principal, Bool> = HashMap.HashMap<Principal, Bool>(10, Principal.equal, Principal.hash);
+  private transient var token_name : Text = "Universal High Income";
+  private transient var token_symbol : Text = "UHI";
+  private transient var token_decimals : Nat8 = 8;
+  private transient var default_fee : Nat = 10_000; // 0.0001 UHI
+  private transient var total_supply : Nat = 1_000_000_000_00000000; // Initial supply
+  private transient var total_minted_productivity : Nat = 0;
+  private transient var total_burned_deflationary : Nat = 0;
+  private transient var admin : Principal = initializer;
+  private transient var authorized_minters : HashMap.HashMap<Principal, Bool> = HashMap.HashMap<Principal, Bool>(10, Principal.equal, Principal.hash);
 
   // Balances stored by Principal text representation
-  private let balances = HashMap.HashMap<Text, Nat>(1000, Text.equal, Text.hash);
+  private transient let balances = HashMap.HashMap<Text, Nat>(1000, Text.equal, Text.hash);
 
   // Initialize founder / treasury balance
   balances.put(Principal.toText(initializer), total_supply);

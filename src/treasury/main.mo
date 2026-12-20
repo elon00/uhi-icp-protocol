@@ -25,15 +25,15 @@ shared ({ caller = initializer }) actor class Treasury() = this {
     total_deposits_count : Nat;
   };
 
-  private var admin : Principal = initializer;
-  private var distribution_engine : ?Principal = null;
+  private transient var admin : Principal = initializer;
+  private transient var distribution_engine : ?Principal = null;
 
-  private var total_pooled : Nat = 0; // No unverified seed funding
-  private var total_disbursed : Nat = 0;
-  private var current_balance : Nat = 0;
-  private var total_tax_from_x402 : Nat = 0;
+  private transient var total_pooled : Nat = 0; // No unverified seed funding
+  private transient var total_disbursed : Nat = 0;
+  private transient var current_balance : Nat = 0;
+  private transient var total_tax_from_x402 : Nat = 0;
 
-  private let deposits = Buffer.Buffer<DepositRecord>(100);
+  private transient let deposits = Buffer.Buffer<DepositRecord>(100);
 
   public shared ({ caller }) func set_distribution_engine(engine : Principal) : async { #Ok : Bool; #Err : Text } {
     if (caller != admin) {
